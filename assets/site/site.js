@@ -17,7 +17,7 @@
   /* короткие адреса: раздел и экран внутри (имя экрана) или место на странице (#якорь) */
   const ALIAS = {
     programmy: ["komandam", "obzor"], navyk: ["komandam", "navyk"], agent: ["komandam", "agent"], pilot: ["komandam", "pilot"], sistema: ["komandam", "sistema"],
-    "ai-express": ["lichno", "ai-express"], vibecoding: ["lichno", "ai-express"], pogruzhenie: ["lichno", "pogruzhenie"], konsultaciya: ["lichno", "konsultaciya"], mastermind: ["lichno", "pogruzhenie"],
+    "agenty-v-dele": ["lichno", "aia-2026-12"], "ai-express": ["itogi", "ai-express-2026-11"], vibecoding: ["itogi", "ai-express-2026-11"], pogruzhenie: ["lichno", "pogruzhenie"], konsultaciya: ["lichno", "konsultaciya"], mastermind: ["lichno", "pogruzhenie"],
     kontur: ["harness", "#hz-corp"], opyt: ["bio", "#bio-teach"], produkty: ["bio", "#bio-prod"], sdelano: ["bio", "#bio-site"],
     "dlya-sebya": ["lichno"], upravlenie: ["harness"], tarify: ["harness", "#hz-tariffs"], podgotovka: ["komandam", "podgotovka"],
     /* старые адреса сайта */
@@ -26,7 +26,7 @@
   /* адрес раздела и экрана внутри него */
   function pathFor(s, sub) {
     if (s === "komandam") return sub && sub !== "obzor" ? `/komandam/${sub}/` : "/komandam/";
-    if (s === "lichno") return sub === "konsultaciya" ? "/konsultaciya/" : sub === "ai-express" ? "/ai-express/" : "/pogruzhenie/";
+    if (s === "lichno") return sub === "konsultaciya" ? "/konsultaciya/" : sub === "aia-2026-12" ? "/agenty-v-dele/" : "/pogruzhenie/";
     if (s === "stati") return sub && sub !== "spisok" ? `/stati/${sub}/` : "/stati/";
     if (s === "itogi") return `/itogi/${sub || "kazan-2026-11"}/`;
     return { home: "/", harness: "/upravlenie-agentami/", metod: "/metod/", bio: "/obo-mne/" }[s] || "/";
@@ -39,7 +39,7 @@
     if (a === "stati") return ["stati", b || "spisok"];
     if (a === "itogi") return ["itogi", b || "kazan-2026-11"];
     if (b) return null;
-    return { "ai-express": ["lichno", "ai-express"], vibecoding: ["lichno", "ai-express"], pogruzhenie: ["lichno", "pogruzhenie"], konsultaciya: ["lichno", "konsultaciya"], "upravlenie-agentami": ["harness"], metod: ["metod"], "obo-mne": ["bio"] }[a] || null;
+    return { "agenty-v-dele": ["lichno", "aia-2026-12"], "ai-express": ["itogi", "ai-express-2026-11"], vibecoding: ["itogi", "ai-express-2026-11"], pogruzhenie: ["lichno", "pogruzhenie"], konsultaciya: ["lichno", "konsultaciya"], "upravlenie-agentami": ["harness"], metod: ["metod"], "obo-mne": ["bio"] }[a] || null;
   }
   /* Яндекс Метрика: цели и просмотры страниц при переходах внутри сайта. Счётчик есть только после согласия на cookie. */
   const YM = 108677290;
@@ -50,7 +50,7 @@
   /* заголовки и описания страниц: их пишет сборщик страниц в <script id="routes"> */
   let META = {};
   try { META = JSON.parse(document.getElementById("routes")?.textContent || "{}"); } catch (e) { META = {}; }
-  const SUBNAME = { navyk: "Навык", agent: "Агент", pilot: "Пилот", sistema: "Система", "ai-express": "AI-экспресс с Hakku", pogruzhenie: "Погружение в ИИ", konsultaciya: "Консультация" };
+  const SUBNAME = { navyk: "Навык", agent: "Агент", pilot: "Пилот", sistema: "Система", "aia-2026-12": "Агенты в деле", pogruzhenie: "Погружение в ИИ", konsultaciya: "Консультация" };
   const app = $("#ap");
   let opened = [];
   let cur = "home", curSub = "";
@@ -391,7 +391,7 @@
   const freeze = el => $$("button, input, select", el).forEach(x => { x.disabled = true; });
 
   const T = { diag: "Подобрать программу за 3 минуты", learn: "Обучить команду работе с агентами", proc: "Перевести процесс компании на агентов", solo: "Хочу разобраться сам",
-    signup: "Узнать о встрече", pq: "Вопрос о встрече", cons: "Записаться на консультацию", express: "Билеты и программа" };
+    signup: "Узнать о встрече", pq: "Вопрос о встрече", cons: "Записаться на консультацию", express: "Ссылка на встречу 4 декабря" };
   /* подсказка над полем ввода: одна главная кнопка для раздела */
   const CTX = {
     home: [T.diag, () => diag()],
@@ -404,7 +404,7 @@
     itogi: ["Обсудить программу для команды", () => onTopic(T.learn)],
   };
   function context(s) {
-    const c = s === "lichno" && curSub === "ai-express" ? [T.express, () => express()] : CTX[s];
+    const c = s === "lichno" && curSub === "aia-2026-12" ? [T.express, () => express()] : CTX[s];
     if (!c || inForm || touched) { ctxBox.hidden = true; return; }
     ctxBox.hidden = false;
     ctxBox.innerHTML = `<span>Вы в разделе «${esc(pageName())}»</span>`;
@@ -420,7 +420,7 @@
       return [`Вы смотрите программу «${prog}». Подскажу, подойдёт ли она вашей команде, и соберу заявку.`, [`Подойдёт ли нам «${prog}»?`, "Что нужно подготовить?", `Обсудить «${prog}»`]];
     if (cur === "komandam") return ["Подберу программу для команды и подскажу стоимость. Можно пройти короткую диагностику или сразу описать задачу.", [T.diag, "Чем «Агент» отличается от «Пилота»?", "Сколько стоит для 20 человек?", T.learn]];
     if (cur === "lichno" && curSub === "konsultaciya") return ["Консультация: два часа один на один, онлайн или в Москве. Какой вопрос хотите разобрать?", [T.cons, "Какие будут публичные встречи?"]];
-    if (cur === "lichno" && curSub === "ai-express") return ["AI-экспресс с Hakku: 28 ноября, 12:00–18:00, SOK Сити в Москва-Сити. Ведут Николай Писаренко, Сергей Ершов и Александр Долгов. Билеты от 15 000 ₽ на странице мероприятия.", [T.express, "О чём мероприятие?", "Кому подойдёт?"]];
+    if (cur === "lichno" && curSub === "aia-2026-12") return ["4 декабря в 13:00 МСК выступаю в клубе «Агенты в деле» с темой «Как научить команду работать с ИИ-агентами». Встреча открытая, онлайн в Zoom, вход свободный.", [T.express, "О чём встреча?", "Кому подойдёт?"]];
     if (cur === "lichno") return ["В декабре планируем офлайн-встречу «Погружение в ИИ» о втором мнении, контексте, инструментах и эффективности. Точная дата уточняется.", [T.signup, "Кому подойдёт встреча?"]];
     if (cur === "harness") return ["Расскажу про управление агентами и подберу тариф. Какой процесс хотите перевести на агентов первым?", ["Продажи и КП", "Закупки и тендеры", "Отчётность", "У нас уже есть агенты"]];
     if (cur === "metod") return ["Могу показать, как метод выглядит на ваших задачах.", [T.diag, "Чем это отличается от курсов по промптам?", T.solo]];
@@ -463,7 +463,7 @@
   async function onTopic(t) {
     goal("chat_topic", { topic: String(t).slice(0, 60), page: pageName() });
     if (t === T.diag) return diag();
-    if (t === T.express || t === "AI-экспресс 28 ноября") return express();
+    if (t === T.express || t === "Встреча 4 декабря") return express();
     if (t === T.signup || t === "Узнать о декабрьской встрече") return signup();
     if (t === T.cons) return consult();
     if (t === T.pq) { pending = onTopic; return say("Спрашивайте о темах и формате. Дату, место и условия сообщим позже."); }
@@ -472,17 +472,17 @@
     if (!L.format && t === T.learn && SUBNAME[curSub] && cur === "komandam") L.format = SUBNAME[curSub];
     if (t === T.learn) return ask("Сколько человек будет учиться и из каких отделов?", ["До 15 человек", "От 16 до 25", "Больше 25"], onDetail);
     if (t === T.proc) return ask("Какой процесс болит сильнее всего? Например, путь от заявки клиента до отправленного КП.", ["Продажи и КП", "Закупки и тендеры", "Отчётность", "Другой процесс"], onDetail);
-    if (t === T.solo) return ask("Для себя есть AI-экспресс с Hakku 28 ноября, декабрьская офлайн-встреча об ИИ и личная консультация. Что вам ближе?", ["AI-экспресс 28 ноября", "Встреча об ИИ в декабре", "Личная консультация"], d => d === "AI-экспресс 28 ноября" ? express() : d === "Личная консультация" ? consult() : onDetail(d));
+    if (t === T.solo) return ask("Для себя есть открытая встреча клуба «Агенты в деле» 4 декабря, декабрьская офлайн-встреча об ИИ и личная консультация. Что вам ближе?", ["Встреча 4 декабря", "Встреча об ИИ в декабре", "Личная консультация"], d => d === "Встреча 4 декабря" ? express() : d === "Личная консультация" ? consult() : onDetail(d));
     L.topic = "Своя задача"; L.detail = t;
     return askRole();
   }
   async function onDetail(d) { L.detail = d; await askRole(); }
   /* интерес к публичным встречам и запись на консультацию */
-  const EXPRESS_URL = "https://hakku.ai/community/ai-express/";
+  const AIA_URL = "https://aia-club.ru/events/2026-12-04-aleksandr-dolgov/";
   async function express() {
-    goal("chat_ai_express");
+    goal("chat_aia_event");
     pending = onTopic;
-    await say(`AI-экспресс: 28 ноября, 12:00–18:00, SOK Сити в Москва-Сити. Тема: всё, что нужно уметь в 2027-м. Ведём Николай Писаренко, Сергей Ершов и я. Билеты от 15 000 ₽, программа и оплата на странице Hakku: <a href="${EXPRESS_URL}" target="_blank" rel="noopener" data-goal="ai_express_click">hakku.ai/community/ai-express</a>.`);
+    await say(`4 декабря, пятница, 13:00 МСК: открытая встреча клуба «Агенты в деле» — «Как научить команду работать с ИИ-агентами». Разговор с ведущим Данилом Письменным и вопросы участников. Онлайн в Zoom, вход свободный, вступать в клуб не нужно. Ссылка на подключение и кнопка «добавить в календарь» на странице встречи: <a href="${AIA_URL}" target="_blank" rel="noopener" data-goal="aia_club_click">aia-club.ru/events/2026-12-04-aleksandr-dolgov</a>.`);
   }
   async function signup() {
     goal("public_events_interest");

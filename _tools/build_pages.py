@@ -30,8 +30,8 @@ PAGES = {
     "/komandam/sistema/": ("komandam", "sistema", "Система: два дня для управленческой команды", ""),
     "/komandam/podgotovka/": ("komandam", "podgotovka", "Как компании подготовиться к обучению работе с ИИ-агентами",
                               "Что нужно от компании за три недели, две недели и накануне обучения: анкета, данные, рабочая среда, ключи к моделям."),
-    "/ai-express/": ("lichno", "ai-express", "AI-экспресс с Hakku 28 ноября: всё, что нужно уметь в 2027-м",
-                     "28 ноября, 12:00–18:00, SOK Сити (Москва-Сити). Ведут Николай Писаренко, Сергей Ершов и Александр Долгов. Билеты от 15 000 ₽."),
+    "/agenty-v-dele/": ("lichno", "aia-2026-12", "Как научить команду работать с ИИ-агентами: открытая встреча 4 декабря",
+                        "Открытая встреча клуба «Агенты в деле» 4 декабря 2026, 13:00 МСК, онлайн в Zoom. Спикер — Александр Долгов, вход свободный."),
     "/pogruzhenie/": ("lichno", "pogruzhenie", "Погружение в ИИ: офлайн-встреча в декабре",
                       "Второе мнение, контекст, инструменты и эффективность. Встреча для всех, кто хочет разобраться, как работает ИИ."),
     "/konsultaciya/": ("lichno", "konsultaciya", "Консультация по ИИ-агентам один на один", ""),
@@ -47,8 +47,8 @@ PAGES = {
 # старые адреса сайта ведут на новые
 REDIRECTS = {"obuchenie": ("/komandam/", "Программы для команд"), "soprovozhdenie": ("/upravlenie-agentami/", "Управление агентами"),
              "mastermind": ("/pogruzhenie/", "Погружение"), "konsultacii": ("/konsultaciya/", "Консультация"),
-             "manifest": ("/metod/", "Метод"), "about": ("/obo-mne/", "Обо мне"), "itogi": ("/itogi/kazan-2026-11/", "Итоги программ"),
-             "vibecoding": ("/ai-express/", "AI-экспресс")}
+             "manifest": ("/metod/", "Метод"), "about": ("/obo-mne/", "Обо мне"), "itogi": ("/itogi/ai-express-2026-11/", "Итоги программ"),
+             "vibecoding": ("/itogi/ai-express-2026-11/", "AI-экспресс"), "ai-express": ("/itogi/ai-express-2026-11/", "AI-экспресс")}
 
 
 def text(fragment: str) -> str:
@@ -102,7 +102,7 @@ def set_meta(page: str, path: str, title: str, desc: str) -> str:
 def keep_event_only_where_relevant(page: str, path: str) -> str:
     """Если появится подтверждённое мероприятие, не дублируем его разметку на всех страницах."""
     m = re.search(r'(<script type="application/ld\+json">)(.*?)(</script>)', page, re.S)
-    if not m or path in ("/", "/ai-express/", "/pogruzhenie/"):
+    if not m or path in ("/", "/agenty-v-dele/", "/pogruzhenie/"):
         return page
     data = json.loads(m.group(2))
     data["@graph"] = [g for g in data["@graph"] if g.get("@type") != "Event"]
@@ -115,7 +115,10 @@ def open_section(page: str, view: str, sub) -> str:
     a, b = view_block(page, view)
     block = re.sub(r'(<section class="ap-view ap-win" data-view="%s" aria-label="[^"]*") hidden>' % view, r"\1>", page[a:b], count=1)
     if sub:
-        block = re.sub(r'<div class="sub" data-sub="([a-z0-9-]+)"( hidden)?', lambda m: f'<div class="sub" data-sub="{m.group(1)}"' + ("" if m.group(1) == sub else " hidden"), block)
+        def fix_sub(m):
+            tag = m.group(0).replace(" hidden", "")
+            return tag if m.group(1) == sub else tag[:-1] + " hidden>"
+        block = re.sub(r'<div class="sub" data-sub="([a-z0-9-]+)"[^>]*>', fix_sub, block)
         block = re.sub(r'<button type="button" data-sub="%s"' % re.escape(sub), f'<button type="button" class="on" data-sub="{sub}"', block, count=1)
     page = page[:a] + block + page[b:]
     page = re.sub(r'(<a href="[^"]*" data-s="%s")' % view, r'\1 aria-current="page"', page)
@@ -149,7 +152,7 @@ def main():
         (ROOT / "tips" / "index.html").write_text(tips_redirect(src))
 
     urls = ["/"] + list(pages)
-    prio = lambda u: "1.0" if u == "/" else ("0.9" if u in ("/ai-express/", "/pogruzhenie/", "/komandam/") else ("0.6" if u.startswith("/stati/") else "0.8"))  # noqa: E731
+    prio = lambda u: "1.0" if u == "/" else ("0.9" if u in ("/agenty-v-dele/", "/pogruzhenie/", "/komandam/") else ("0.6" if u.startswith("/stati/") else "0.8"))  # noqa: E731
     urls.append("/spiker/")
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{prio(u)}</priority></url>\n" for u in urls)
